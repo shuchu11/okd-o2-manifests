@@ -1,0 +1,78 @@
+apiVersion: o2ims.provisioning.oran.org/v1alpha1
+kind: ProvisioningRequest
+metadata:
+  labels:
+    app.kubernetes.io/name: provisioningrequest
+    app.kubernetes.io/instance: provisioningrequest-sample
+    app.kubernetes.io/part-of: oran-o2ims
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/created-by: oran-o2ims
+  name: 123e4567-e89b-12d3-a456-426614174000
+spec:
+  name: "sno-du-1"
+  description: "Provisioning request for setting up a Single Node OKD (SNO) cluster in the test environment."
+  templateName: sno-du
+  templateVersion: okd-v4-19
+  templateParameters:
+    nodeClusterName: "sno-du-1"
+    oCloudSiteId: "oransc-example-lab"
+    policyTemplateParameters:
+      sriov-network-pfNames-1: '["ens7f0"]'
+      sriov-network-vlan-1: "103"
+      cpu-isolated: "0-1,28-29"
+      cpu-reserved: "2-10"
+    clusterInstanceParameters:
+      baseDomain: oran-sc.example.lab
+      clusterName: sno-du-1
+      extraLabels:
+        ManagedCluster:
+          cluster-version: "v4.19"
+          sno-du-policy: "v1"
+      machineNetwork:
+        - cidr: 192.168.8.0/24
+      nodes:
+        - bmcAddress: redfish-virtualmedia://192.168.10.123/redfish/v1/Systems/System.Embedded.1  
+          bmcCredentialsDetails:
+            username: cm9vdAo=
+            password: Ym13bGFiCg==
+          bootMACAddress: 00:62:0b:4a:6e:cb
+          extraLabels:
+            BareMetalHost:
+              resources.clcm.openshift.io/resourcePoolId: du-pool
+              resources.clcm.openshift.io/siteId: oransc-example-lab
+          hostName: master-0-sno.ocloud-vm-bmw.lab.local
+          nodeLabels:
+            node-role.kubernetes.io/infra: ""
+            node-role.kubernetes.io/master: ""
+          nodeNetwork:
+            config:
+              dns-resolver:
+                config:
+                  server:
+                    - 192.168.8.72
+              interfaces:
+                - ipv4:
+                    address:
+                      - ip: 192.168.8.43
+                        prefix-length: 24
+                    dhcp: false
+                    enabled: true
+                  ipv6:
+                    dhcp: false
+                    enabled: false
+                  name: eno12409
+                  type: ethernet
+              routes:
+                config:
+                  - destination: 0.0.0.0/0
+                    next-hop-address: 192.168.8.103
+                    next-hop-interface: eno12409
+                    table-id: 254
+            interfaces:
+              - name: eno12409
+                macAddress: 00:62:0b:4a:6e:cb
+      serviceNetwork:
+        - cidr: 172.30.0.0/16
+      sshPublicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBsjOKZ1ccrBXCNtrhalYK7uxGh76VN8Wa0DPNDAztVc ymarselino@newton
+status:
+  conditions: []

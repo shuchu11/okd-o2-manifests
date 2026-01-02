@@ -1,0 +1,32 @@
+apiVersion: agent-install.openshift.io/v1beta1
+kind: AgentServiceConfig
+metadata:
+  name: agent
+  namespace: multicluster-engine
+spec:
+  databaseStorage:
+    storageClassName: ""
+    accessModes:
+    - ReadWriteOnce
+    resources:
+      requests:
+        storage: 10Gi
+  filesystemStorage:
+    storageClassName: ""
+    accessModes:
+    - ReadWriteOnce
+    resources:
+      requests:
+        storage: 20Gi
+  imageStorage:
+    storageClassName: ""
+    accessModes:
+    - ReadWriteOnce  
+    resources:
+      requests:
+        storage: 50Gi
+  osImages:
+  - openshiftVersion: "4.19"
+    version: "4.19.0-okd-scos.19"
+    url: "https://builds.coreos.fedoraproject.org/prod/streams/stable/builds/40.20241028.3.0/x86_64/fedora-coreos-40.20241028.3.0-metal.x86_64.raw.xz"
+    cpuArchitecture: "x86_64"
