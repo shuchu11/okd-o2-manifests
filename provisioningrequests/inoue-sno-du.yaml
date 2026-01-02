@@ -22,6 +22,8 @@ spec:
       cpu-isolated: "0-1,28-29"
       cpu-reserved: "2-10"
     clusterInstanceParameters:
+      additionalNTPSources:
+        - 192.168.8.53
       baseDomain: oran-sc.example.lab
       clusterName: inoue-du
       extraLabels:
@@ -41,6 +43,9 @@ spec:
               resources.clcm.openshift.io/resourcePoolId: du-pool
               resources.clcm.openshift.io/siteId: inoue-bmw-lab
           hostName: sno-01.ocloud-vm-bmw.lab.local
+          nodeLabels:
+            node-role.kubernetes.io/infra: ""
+            node-role.kubernetes.io/master: ""
           nodeNetwork:
             config:
               dns-resolver:
@@ -57,16 +62,43 @@ spec:
                   ipv6:
                     dhcp: false
                     enabled: false
-                  name: eno12409
+                  name: eno3
+                  type: ethernet
+                - ipv4:
+                    dhcp: false
+                    enabled: false
+                  ipv6:
+                    dhcp: false
+                    enabled: false
+                  name: eno1
+                  state: down
+                  type: ethernet
+                - ipv4:
+                    dhcp: false
+                    enabled: false
+                  ipv6:
+                    dhcp: false
+                    enabled: false
+                  name: eno4
+                  state: down
+                  type: ethernet
+                - ipv4:
+                    dhcp: false
+                    enabled: false
+                  ipv6:
+                    dhcp: false
+                    enabled: false
+                  name: eno1np0
+                  state: down
                   type: ethernet
               routes:
                 config:
                   - destination: 0.0.0.0/0
                     next-hop-address: 192.168.8.103
-                    next-hop-interface: eno12409
+                    next-hop-interface: eno3
                     table-id: 254
             interfaces:
-              - name: eno12409
+              - name: eno3
                 macAddress: 5C:6F:69:25:63:D6
       serviceNetwork:
         - cidr: 172.30.0.0/16
