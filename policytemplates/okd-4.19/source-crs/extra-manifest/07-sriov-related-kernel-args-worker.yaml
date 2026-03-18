@@ -13,3 +13,6 @@ spec:
   kernelArguments:
     - intel_iommu=on
     - iommu=pt
+    - intel_pstate=disable
+    - processor.max_cstate=1
+    - intel_idle.max_cstate=0
