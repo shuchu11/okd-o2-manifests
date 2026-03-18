@@ -1,0 +1,74 @@
+apiVersion: policy.open-cluster-management.io/v1
+kind: Policy
+metadata:
+  name: kepler-bond0-policy
+  namespace: kepler-du
+spec:
+  remediationAction: enforce
+  disabled: false
+  policy-templates:
+    - objectDefinition:
+        apiVersion: policy.open-cluster-management.io/v1
+        kind: ConfigurationPolicy
+        metadata:
+          name: kepler-bond0-machineconfig
+        spec:
+          remediationAction: enforce
+          severity: medium
+          object-templates:
+            - complianceType: musthave
+              objectDefinition:
+                apiVersion: machineconfiguration.openshift.io/v1
+                kind: MachineConfig
+                metadata:
+                  labels:
+                    machineconfiguration.openshift.io/role: master
+                  name: 99-kepler-bond0-virtual
+                spec:
+                  config:
+                    ignition:
+                      version: 3.2.0
+                    systemd:
+                      units:
+                        - name: bond0-setup.service
+                          enabled: true
+                          contents: |
+                            [Unit]
+                            Description=Create virtual bond0 for Multus
+                            After=NetworkManager.service network-online.target
+                            Wants=NetworkManager.service
+                            
+                            [Service]
+                            Type=oneshot
+                            RemainAfterExit=yes
+                            ExecStartPre=/usr/sbin/modprobe bonding
+                            ExecStart=/bin/bash -c 'ip link show bond0 || ip link add bond0 type bond mode active-backup miimon 100'
+                            ExecStart=/usr/sbin/ip link set bond0 up
+                            ExecStartPost=/bin/bash -c 'if ip link show bond0 | grep -q "state UP"; then echo "[SUCCESS] bond0 created"; else echo "[FAIL] bond0 failed"; exit 1; fi'
+                            
+                            [Install]
+                            WantedBy=multi-user.target
+---
+apiVersion: apps.open-cluster-management.io/v1
+kind: PlacementRule
+metadata:
+  name: kepler-cluster
+  namespace: kepler-du
+spec:
+  clusterSelector:
+    matchLabels:
+      name: kepler
+---
+apiVersion: policy.open-cluster-management.io/v1
+kind: PlacementBinding
+metadata:
+  name: binding-kepler-bond0
+  namespace: kepler-du
+placementRef:
+  name: kepler-cluster
+  kind: PlacementRule
+  apiGroup: apps.open-cluster-management.io
+subjects:
+  - name: kepler-bond0-policy
+    kind: Policy
+    apiGroup: policy.open-cluster-management.io

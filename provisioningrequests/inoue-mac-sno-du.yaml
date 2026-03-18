@@ -54,6 +54,7 @@ spec:
                     - 192.168.8.72
               interfaces:
                 - identifier: mac-address
+                  name: primary-mac
                   mac-address: 5C:6F:69:25:63:D6
                   ipv4:
                     address:
@@ -66,6 +67,7 @@ spec:
                     enabled: false
                 - identifier: mac-address
                   mac-address: 5C:6F:69:25:63:D7
+                  name: unused-nic-01
                   ipv4:
                     dhcp: false
                     enabled: false
@@ -74,6 +76,7 @@ spec:
                     enabled: false
                 - identifier: mac-address
                   mac-address: 5c:6f:69:25:63:d8
+                  name: unused-nic-02
                   ipv4:
                     dhcp: false
                     enabled: false
@@ -84,6 +87,7 @@ spec:
                 config:
                   - destination: 0.0.0.0/0
                     next-hop-address: 192.168.8.103
+                    next-hop-interface: primary-mac
                     metric: 100
             interfaces:
               - name: primary-mac

@@ -1,0 +1,120 @@
+apiVersion: policy.open-cluster-management.io/v1
+kind: Policy
+metadata:
+  name: v1-bond0-sctp-ethtool-policy
+  namespace: ztp-sno-du-okd-v4-19
+  annotations:
+    policy.open-cluster-management.io/standards: NIST-800-53
+    policy.open-cluster-management.io/categories: CM Configuration Management
+    policy.open-cluster-management.io/controls: CM-2 Baseline Configuration
+spec:
+  remediationAction: enforce
+  disabled: false
+  policy-templates:
+    - objectDefinition:
+        apiVersion: policy.open-cluster-management.io/v1
+        kind: ConfigurationPolicy
+        metadata:
+          name: bond0-sctp-ethtool-machineconfig
+        spec:
+          remediationAction: enforce
+          severity: low
+          namespaceSelector:
+            exclude:
+              - kube-*
+            include:
+              - '*'
+          object-templates:
+            - complianceType: musthave
+              objectDefinition:
+                apiVersion: machineconfiguration.openshift.io/v1
+                kind: MachineConfig
+                metadata:
+                  labels:
+                    machineconfiguration.openshift.io/role: master
+                  name: 99-spoke-bond0-sctp-ethtool
+                spec:
+                  config:
+                    ignition:
+                      version: 3.2.0
+                    storage:
+                      files:
+                        - path: /etc/modules-load.d/sctp.conf
+                          mode: 0644
+                          contents:
+                            inline: |
+                              sctp
+                    systemd:
+                      units:
+                        - name: bond0-setup.service
+                          enabled: true
+                          contents: |
+                            [Unit]
+                            Description=Create virtual bond0 with dummy slave for Multus
+                            After=NetworkManager.service network-online.target
+                            Wants=NetworkManager.service
+
+                            [Service]
+                            Type=oneshot
+                            RemainAfterExit=yes
+                            ExecStartPre=/usr/sbin/modprobe bonding
+                            ExecStartPre=/usr/sbin/modprobe dummy
+                            ExecStartPre=/usr/sbin/modprobe sctp
+                            ExecStart=/bin/bash -c 'ip link show dummy0 || ip link add dummy0 type dummy'
+                            ExecStart=/usr/sbin/ip link set dummy0 down
+                            ExecStart=/bin/bash -c 'ip link show bond0 || ip link add bond0 type bond mode active-backup miimon 100'
+                            ExecStart=/bin/bash -c 'ip link show bond0 | grep -qw dummy0 || ip link set dummy0 master bond0'
+                            ExecStart=/usr/sbin/ip link set bond0 up
+                            ExecStartPost=/bin/bash -c 'if ip link show bond0 | grep -q "state UP"; then echo "[SUCCESS] bond0 UP with carrier"; else echo "[FAIL] bond0 no carrier"; exit 1; fi'
+                            ExecStartPost=/bin/bash -c 'if lsmod | grep -q sctp; then echo "[SUCCESS] SCTP loaded"; else echo "[FAIL] SCTP not loaded"; exit 1; fi'
+
+                            [Install]
+                            WantedBy=multi-user.target
+                        - name: ethtool-ring-buffers.service
+                          enabled: true
+                          contents: |
+                            [Unit]
+                            Description=Configure NIC ring buffers for O-RAN
+                            After=NetworkManager.service network-online.target
+                            Wants=NetworkManager.service
+
+                            [Service]
+                            Type=oneshot
+                            RemainAfterExit=yes
+                            ExecStart=/bin/bash -c 'if ip link show ens7f1 &>/dev/null; then ethtool -G ens7f1 rx 4096 tx 4096 && echo "[SUCCESS] ens7f1 ring buffers configured"; else echo "[SKIP] ens7f1 not found"; fi'
+                            ExecStart=/bin/bash -c 'if ip link show ens8f0 &>/dev/null; then ethtool -G ens8f0 rx 4096 tx 4096 && echo "[SUCCESS] ens8f0 ring buffers configured"; else echo "[SKIP] ens8f0 not found"; fi'
+                            ExecStartPost=/bin/bash -c 'ethtool -g ens7f1 2>/dev/null | grep -A4 "Current hardware" || true'
+                            ExecStartPost=/bin/bash -c 'ethtool -g ens8f0 2>/dev/null | grep -A4 "Current hardware" || true'
+
+                            [Install]
+                            WantedBy=multi-user.target
+---
+apiVersion: apps.open-cluster-management.io/v1
+kind: PlacementRule
+metadata:
+  name: all-sno-spokes
+  namespace: ztp-sno-du-okd-v4-19
+spec:
+  clusterConditions:
+    - type: ManagedClusterConditionAvailable
+      status: "True"
+  clusterSelector:
+    matchExpressions:
+      - key: local-cluster
+        operator: NotIn
+        values:
+          - "true"
+---
+apiVersion: policy.open-cluster-management.io/v1
+kind: PlacementBinding
+metadata:
+  name: v1-bond0-sctp-ethtool-policy-placement-binding
+  namespace: ztp-sno-du-okd-v4-19
+placementRef:
+  name: all-sno-spokes
+  apiGroup: apps.open-cluster-management.io
+  kind: PlacementRule
+subjects:
+  - name: v1-bond0-sctp-ethtool-policy
+    apiGroup: policy.open-cluster-management.io
+    kind: Policy

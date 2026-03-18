@@ -1,0 +1,107 @@
+apiVersion: o2ims.provisioning.oran.org/v1alpha1
+kind: ProvisioningRequest
+metadata:
+  labels:
+    app.kubernetes.io/name: provisioningrequest
+    app.kubernetes.io/instance: provisioningrequest-sample
+    app.kubernetes.io/part-of: oran-o2ims
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/created-by: oran-o2ims
+  name: 0953dcad-66cc-487b-a43c-f36b586f604f
+spec:
+  name: "kepler-ocloud-00"
+  description: "Provisioning request for setting up a Single Node OKD (SNO) cluster in the test environment."
+  templateName: sno-du
+  templateVersion: okd-v4-19
+  templateParameters:
+    nodeClusterName: "kepler-ocloud-00"
+    oCloudSiteId: "oransc-example-lab"
+    policyTemplateParameters:
+      sriov-network-pfNames-1: '["ens7f0"]'
+      sriov-network-vlan-1: "103"
+      cpu-isolated: "0-1,28-29"
+      cpu-reserved: "2-10"
+    clusterInstanceParameters:
+      additionalNTPSources:
+        - 192.168.8.53
+      baseDomain: oran-sc.example.lab
+      clusterName: kepler-du
+      extraLabels:
+        ManagedCluster:
+          cluster-version: "v4.19"
+          sno-du-policy: "v1"
+      machineNetwork:
+        - cidr: 192.168.8.0/24
+      nodes:
+        - bmcAddress: idrac-virtualmedia://192.168.10.123/redfish/v1/Systems/System.Embedded.1
+          bmcCredentialsDetails:
+            username: cm9vdA==
+            password: Ym13bGFi
+          bootMACAddress: B4:45:06:F2:A9:59
+          extraLabels:
+            BareMetalHost:
+              resources.clcm.openshift.io/resourcePoolId: du-pool
+              resources.clcm.openshift.io/siteId: oransc-example-lab
+          hostName: sno-00.ocloud-vm-bmw.lab.local
+          nodeLabels:
+            node-role.kubernetes.io/infra: ""
+            node-role.kubernetes.io/master: ""
+          nodeNetwork:
+            config:
+              dns-resolver:
+                config:
+                  server:
+                    - 192.168.8.72
+              interfaces:
+                - ipv4:
+                    address:
+                      - ip: 192.168.8.43
+                        prefix-length: 24
+                    dhcp: false
+                    enabled: true
+                  ipv6:
+                    dhcp: false
+                    enabled: false
+                  name: eno8303
+                  type: ethernet
+                - ipv4:
+                    dhcp: false
+                    enabled: false
+                  ipv6:
+                    dhcp: false
+                    enabled: false
+                  name: eno12409
+                  state: down
+                  type: ethernet
+                - ipv4:
+                    dhcp: false
+                    enabled: false
+                  ipv6:
+                    dhcp: false
+                    enabled: false
+                  name: eno12419
+                  state: down
+                  type: ethernet
+                - ipv4:
+                    dhcp: false
+                    enabled: false
+                  ipv6:
+                    dhcp: false
+                    enabled: false
+                  name: eno12429
+                  state: down
+                  type: ethernet
+              routes:
+                config:
+                  - destination: 0.0.0.0/0
+                    next-hop-address: 192.168.8.103
+                    next-hop-interface: eno8303
+                    table-id: 254
+            interfaces:
+              - name: eno8303
+                macAddress:  B4:45:06:F2:A9:59
+      serviceNetwork:
+        - cidr: 172.30.0.0/16
+      sshPublicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFnjhjp0ip5KQmAX0v0r77Xm9BJIAYFD69kbmbSN0Ype 2018310ruin@gmail.com
+status:
+  conditions: []
