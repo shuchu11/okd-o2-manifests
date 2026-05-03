@@ -1,4 +1,4 @@
-apiVersion: o2ims.provisioning.oran.org/v1alpha1
+apiVersion: clcm.openshift.io/v1alpha1
 kind: ClusterTemplate
 metadata:
   name: sno-du.okd-v4-19
@@ -9,7 +9,7 @@ spec:
   name: sno-du
   version: okd-v4-19
   release: 4.19.0-okd-scos.19
-  templates:
+  templateDefaults:
     clusterInstanceDefaults: clusterinstance-defaults-v1
     policyTemplateDefaults: policytemplate-defaults-v1
   templateParameterSchema:

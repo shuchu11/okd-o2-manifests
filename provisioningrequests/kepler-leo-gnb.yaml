@@ -1,4 +1,4 @@
-apiVersion: o2ims.provisioning.oran.org/v1alpha1
+apiVersion: clcm.openshift.io/v1alpha1
 kind: ProvisioningRequest
 metadata:
   labels:
@@ -102,6 +102,6 @@ spec:
                 macAddress:  B4:45:06:F2:A9:59
       serviceNetwork:
         - cidr: 172.30.0.0/16
-      sshPublicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFnjhjp0ip5KQmAX0v0r77Xm9BJIAYFD69kbmbSN0Ype 2018310ruin@gmail.com
+      sshPublicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFOcP33HclDpoXt/8x+mxhpQX6oYVH1Xs7dodGYbq3BW root@Archimedes
 status:
   conditions: []

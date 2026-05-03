@@ -4,7 +4,7 @@ metadata:
   name: clusterinstance-defaults-v1
   namespace: sno-du-okd-v4-19
 data:
-  clusterInstallationTimeout: "90m"
+  clusterInstallationTimeout: "480m"
   clusterinstance-defaults: |
     baseDomain: example.com
     clusterType: SNO

@@ -11,7 +11,6 @@ metadata:
     ran.openshift.io/reference-configuration: "ran-du.redhat.com"
 spec:
   additionalKernelArgs:
-    - intel_pstate=disable
     - rcupdate.rcu_normal_after_boot=0
     - efi=runtime
     - vfio_pci.enable_sriov=1
